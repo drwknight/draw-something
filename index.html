@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Draw Something!</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Sniglet:wght@400;800&display=swap">
+<style>
+/* Layout: one big sheet of paper in the middle, a giant picture + words, one huge button. */
+:root {
+  --paper: #fff8e7;
+  --sheet: #ffffff;
+  --ink: #2b2550;
+  --soft: #6a6390;
+  --red: #ef4b4b;
+  --yellow: #ffc83d;
+  --blue: #3b82f6;
+  --green: #22a06b;
+  --line: #e9dcc0;
+  --btn-ink: #ffffff;
+  --display: "Sniglet", "Comic Sans MS", system-ui, sans-serif;
+  --read: "Andika", "Trebuchet MS", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1e2a26; --sheet: #26352f; --ink: #f4f1e6; --soft: #b9c8bf;
+    --red: #ff6b6b; --yellow: #ffd45e; --blue: #6ea8ff; --green: #4fd39a;
+    --line: #34473f; --btn-ink: #1e2a26; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1e2a26; --sheet: #26352f; --ink: #f4f1e6; --soft: #b9c8bf;
+  --red: #ff6b6b; --yellow: #ffd45e; --blue: #6ea8ff; --green: #4fd39a;
+  --line: #34473f; --btn-ink: #1e2a26; color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--read);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px;
+  box-sizing: border-box;
+}
+.wrap {
+  max-width: 560px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 18px; align-items: stretch;
+  min-height: 100%;
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 {
+  font-family: var(--display); font-weight: 800; margin: 0;
+  font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1; text-wrap: balance;
+}
+h1 .c1 { color: var(--red); } h1 .c2 { color: var(--blue); } h1 .c3 { color: var(--green); }
+.stars {
+  font-family: var(--display); font-size: 1.15rem; display: flex; align-items: center; gap: 6px;
+  background: var(--sheet); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.stars b { color: var(--yellow); font-size: 1.4rem; line-height: 1; -webkit-text-stroke: 1px var(--ink); }
+
+.card {
+  background: var(--sheet);
+  border: 3px solid var(--ink);
+  border-radius: 28px 22px 30px 20px;
+  box-shadow: 6px 7px 0 var(--ink);
+  padding: 22px 20px 26px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+}
+.label {
+  font-family: var(--display); text-transform: uppercase; letter-spacing: .12em;
+  font-size: .85rem; color: var(--soft); margin: 0;
+}
+.pic { font-size: clamp(5rem, 26vw, 8rem); line-height: 1.1; min-height: 1.1em; }
+.prompt {
+  font-family: var(--read); font-weight: 700; margin: 0;
+  font-size: clamp(1.7rem, 7.5vw, 2.4rem); line-height: 1.2; text-wrap: balance;
+}
+.prompt .hl { color: var(--blue); }
+.pop { animation: pop .35s ease-out; }
+@keyframes pop { 0% { transform: scale(.8) rotate(-4deg); opacity: .3 } 70% { transform: scale(1.05) rotate(1deg) } 100% { transform: none; opacity: 1 } }
+
+.big {
+  font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 6.5vw, 2rem);
+  border: 3px solid var(--ink); border-radius: 22px; padding: 18px 20px;
+  background: var(--red); color: var(--btn-ink); cursor: pointer;
+  box-shadow: 0 6px 0 var(--ink); transition: transform .08s, box-shadow .08s;
+}
+.big:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.small {
+  font-family: var(--display); font-size: 1.15rem; padding: 14px 10px;
+  border: 3px solid var(--ink); border-radius: 18px; cursor: pointer; color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink); transition: transform .08s, box-shadow .08s;
+}
+.small:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.done { background: var(--yellow); color: #2b2550; }
+.say { background: var(--sheet); }
+button:focus-visible { outline: 4px dashed var(--blue); outline-offset: 4px; }
+.cheer { min-height: 1.5em; margin: 0; text-align: center; font-family: var(--display); font-size: 1.2rem; color: var(--green); }
+.tip { margin: 0; text-align: center; color: var(--soft); font-size: .95rem; }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none } .big, .small { transition: none } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1><span class="c1">Draw</span> <span class="c2">Some</span><span class="c3">thing!</span></h1>
+    <div class="stars" aria-label="Drawings finished"><b>★</b><span id="count">0</span></div>
+  </header>
+
+  <main class="card" aria-live="polite">
+    <p class="label">Can you draw…</p>
+    <div class="pic" id="pic" aria-hidden="true">🐱</div>
+    <p class="prompt" id="prompt">a <span class="hl">cat</span> wearing a party hat</p>
+  </main>
+
+  <button class="big" id="next" type="button">New idea! 🎲</button>
+  <div class="row">
+    <button class="small say" id="say" type="button">🔊 Read it</button>
+    <button class="small done" id="done" type="button">⭐ I drew it!</button>
+  </div>
+  <p class="cheer" id="cheer"></p>
+  <p class="tip">Take your time. There's no wrong way to draw!</p>
+</div>
+
+<script>
+// Things to draw: [word, emoji]
+const things = [
+  ["cat","🐱"],["dog","🐶"],["dinosaur","🦖"],["robot","🤖"],["monster","👾"],
+  ["unicorn","🦄"],["frog","🐸"],["dragon","🐉"],["penguin","🐧"],["owl","🦉"],
+  ["bear","🐻"],["bunny","🐰"],["pig","🐷"],["snail","🐌"],["fish","🐟"],
+  ["lion","🦁"],["mouse","🐭"],["ladybird","🐞"],["snowman","⛄"],["alien","👽"]
+];
+// What they're doing — works with any of the things above
+const doing = [
+  "wearing a party hat","eating an ice cream","riding a bike","on a skateboard",
+  "at the beach","in space","flying a kite","with an umbrella in the rain",
+  "asleep in a bed","playing football","in a hot air balloon","having a birthday cake",
+  "in a boat","reading a book","wearing sunglasses","on top of a mountain",
+  "with a balloon","building a sandcastle","in a tree","dancing"
+];
+// A few stand-alone ideas
+const extras = [
+  ["your dream house","🏠"],["a rainbow over the sea","🌈"],["your family at the park","🌳"],
+  ["a castle in the clouds","🏰"],["a funny car","🚗"],["your favourite food with a face","🍕"],
+  ["a rocket going to the moon","🚀"],["a big flower garden","🌻"],["a pirate ship","🏴‍☠️"],
+  ["yourself as a superhero","🦸"],["a train going over a bridge","🚂"],["a happy sun and fluffy clouds","☀️"]
+];
+const cheers = ["Brilliant!","Amazing work!","You're a star!","Wow, great drawing!","Super artist!","Fantastic!"];
+
+const $ = id => document.getElementById(id);
+let current = "a cat wearing a party hat";
+const recent = [];
+
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+let stars = parseInt(store("ds-stars") || "0", 10) || 0;
+$("count").textContent = stars;
+
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+function newPrompt() {
+  let text, html, emoji, tries = 0;
+  do {
+    if (Math.random() < 0.2) {
+      const [t, e] = pick(extras); text = t; html = t; emoji = e;
+    } else {
+      const [w, e] = pick(things); const d = pick(doing);
+      const art = /^[aeiou]/.test(w) ? "an" : "a";
+      text = `${art} ${w} ${d}`;
+      html = `${art} <span class="hl">${w}</span> ${d}`;
+      emoji = e;
+    }
+  } while (recent.includes(text) && ++tries < 20);
+  recent.push(text); if (recent.length > 15) recent.shift();
+  current = text;
+  const pic = $("pic"), p = $("prompt");
+  pic.textContent = emoji; p.innerHTML = html;
+  [pic, p].forEach(el => { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); });
+  $("cheer").textContent = "";
+}
+
+function speak() {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance("Can you draw " + current + "?");
+    u.rate = 0.85; u.pitch = 1.1;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+$("next").addEventListener("click", newPrompt);
+$("say").addEventListener("click", speak);
+$("done").addEventListener("click", () => {
+  stars++; $("count").textContent = stars; store("ds-stars", String(stars));
+  $("cheer").textContent = pick(cheers) + " ⭐";
+});
+newPrompt();
+</script>
+</body>
+</html>
